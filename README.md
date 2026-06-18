@@ -94,26 +94,3 @@ Open **http://127.0.0.1:8000** in your browser.
 
 ---
 
-## Key Design Decisions
-
-**Why restricted `eval()` for the calculator?**
-LLMs hallucinate numbers. By making Gemini write the math expression and running it in sandboxed Python, calculations are always exact. The `{"__builtins__": {}}` restriction prevents code injection.
-
-**Why in-memory session storage?**
-Simplicity — no database setup required. Each browser tab gets a unique `session_id`. For production, swap `SessionMemory` in `agent.py` for a Redis or SQLite backend.
-
-**Why `run_in_executor` in FastAPI?**
-`agent_executor.invoke()` is synchronous and blocks for several seconds (multiple Gemini round trips). Running it in a thread pool keeps FastAPI's async event loop free to handle other users concurrently.
-
-**Why DuckDuckGo?**
-Free, no API key required — zero setup friction. Trade-off: rate-limited on shared IPs. For production, swap for Tavily or SerpAPI.
-
----
-
-## What I'd Improve With More Time
-
-- Persistent conversation history (SQLite or Redis instead of in-memory)
-- Tavily search for more reliable live data
-- Portfolio tracking tool (user inputs holdings, agent calculates P&L)
-- User authentication (each user gets their own persistent history)
-- Deployment (Railway / Render / fly.io)
